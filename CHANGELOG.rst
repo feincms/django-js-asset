@@ -7,6 +7,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+6.0a1 (2026-12-10)
+~~~~~~~~~~~~~~~~~~
+
 django-js-asset 6.0 removes everything deprecated in 5.x. Projects which
 depend on packages still using the removed APIs pin ``django-js-asset<6``.
 
