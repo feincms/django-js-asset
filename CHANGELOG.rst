@@ -7,6 +7,11 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- On Django < 5.2, a ``Script`` with attributes such as ``defer`` no longer
+  equals its bare path, so ``Media(js=["a.js"]) + Media(js=[Script("a.js",
+  defer=True)])`` renders both scripts like Django 6.1+ does (Django ticket
+  #37310).
+
 6.0a1 (2026-12-10)
 ~~~~~~~~~~~~~~~~~~
 

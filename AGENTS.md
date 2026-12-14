@@ -36,6 +36,11 @@ points at the caller.
   having it. Availability in real Django: `Script` (5.2+), `Stylesheet` +
   `MediaAsset.render(attrs=)` + attribute-aware `__eq__`/`__hash__` (6.1+,
   ticket #37088). The `<5.2` backport mirrors the **6.1** contract.
+  Its bare-string `__eq__` shortcut only matches assets a bare path would be
+  wrapped into (`_bare_path_attributes`: none for `Script`, `rel`/`media` for
+  `Stylesheet`): older Django keeps paths as strings, so this stands in for
+  6.1's wrapping. Django 6.2 (#37310) allows no attributes at all; adopting
+  that verbatim breaks `"a.css"` + `Stylesheet("a.css", media="all")` dedup.
 - Don't rely on Django's `MediaAsset.render(attrs=...)` existing: it is absent
   on 5.2/6.0. `js.py:_render_with_attrs` (used by `Media` and `JSON.render`)
   adds the attributes itself by rebuilding the tag from `element_template` +

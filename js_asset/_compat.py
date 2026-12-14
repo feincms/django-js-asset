@@ -29,6 +29,8 @@ else:
     @html_safe
     class MediaAsset:
         element_template = "{path}"
+        # The attributes of the asset Django >= 6.1 wraps a bare path into.
+        _bare_path_attributes = frozenset()
 
         def __init__(self, path, **attributes):
             self._path = path
@@ -36,12 +38,19 @@ else:
 
         def __eq__(self, other):
             # 6.1 contract: identity is path *and* attributes, plus the
-            # bare-string shortcut Django relies on in ``Media.merge``.
+            # bare-string shortcut Django relies on in ``Media.merge``. Older
+            # Django keeps bare paths as strings, so the shortcut stands in for
+            # wrapping them: only for the asset a path would be wrapped into,
+            # an attribute like ``defer`` makes it a different one (#37310).
             return (
                 self.__class__ is other.__class__
                 and self._path == other._path
                 and self.attributes == other.attributes
-            ) or (isinstance(other, str) and self._path == other)
+            ) or (
+                isinstance(other, str)
+                and self._path == other
+                and self.attributes.keys() <= self._bare_path_attributes
+            )
 
         def __hash__(self):
             if self.attributes:
@@ -95,6 +104,7 @@ else:
 
     class Stylesheet(MediaAsset):
         element_template = '<link href="{path}"{attributes}>'
+        _bare_path_attributes = frozenset({"rel", "media"})
 
         def __init__(self, href, **attributes):
             super().__init__(href, rel="stylesheet", **attributes)

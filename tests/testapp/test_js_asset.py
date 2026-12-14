@@ -1,3 +1,4 @@
+import django
 from django.forms import Media
 from django.test import TestCase
 
@@ -84,6 +85,19 @@ class AssetTest(TestCase):
             ),
             '<link href="/static/a.css" media="all" rel="stylesheet">',
         )
+
+    def test_attributes_keep_assets_apart_from_paths(self):
+        # Django >= 6.1 wraps ``"a.js"`` into ``Script("a.js")``, which differs
+        # from a deferred one. 5.2 and 6.0 compare the path alone.
+        media = Media(js=["a.js"]) + Media(js=[Script("a.js", defer=True)])
+        if (5, 2) <= django.VERSION < (6, 1):
+            self.assertEqual(len(media._js), 1)
+        else:
+            self.assertEqual(
+                str(media),
+                '<script src="/static/a.js"></script>\n'
+                '<script src="/static/a.js" defer></script>',
+            )
 
     def test_inline_css_cannot_close_the_style_element(self):
         # The one sequence which would let the CSS escape its element.
